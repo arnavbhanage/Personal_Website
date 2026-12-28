@@ -1,0 +1,18 @@
+.roll-line {
+  display: flex;
+  width: max-content;
+  line-height: 1.26;
+  overflow: clip;
+  padding-inline: .08em;
+  margin: -.16em -.08em;
+}
+
+.roll-line + .roll-line { margin-top: -.32em }
+.roll-line [data-letter] { position: relative }
+.roll-line [data-letter]::after {
+  content: attr(data-letter);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  user-select: none;
+}

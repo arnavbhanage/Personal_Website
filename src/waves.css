@@ -1,0 +1,82 @@
+/* Each fold has its own curvature, speed and depth. Extra space around
+   the viewport lets the layers move without exposing a straight edge. */
+.waves {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wave {
+  position: absolute;
+  inset: -15vh -15vw -20vh;
+  background: radial-gradient(var(--ellipse), var(--light));
+}
+.wave::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--ellipse), var(--dark));
+  opacity: 0;
+}
+[data-theme=dark] .wave::before { opacity: 1 }
+
+.sky {
+  --ellipse: 103vw 87vh at 65vw -49vh;
+  --light: #f5f9fe 73%, #cbd6e9 99.6%, white 100%, #d5e4fc 106%, #f5f9fe 121%, #bdd0f7 165%;
+  --dark: #49494f 70%, #212127 99%, #818187 100%, #53545a 103%, #26272d 118%, #494a52 150%;
+  --duration: 12s;
+  --drift: translate(3vw, -4vh) scaleY(1.05);
+  --depth: 5vh;
+}
+.swell {
+  --ellipse: 121vw 88vh at 8vw -4vh;
+  --light: transparent 99.6%, white 100%, #cfdeff 102%, #95bcfa 110%, #dfedff 123%, var(--tone-3) 138%, var(--tone-5) 158%;
+  --dark: transparent 98.2%, #ffffff33 99.3%, #f5f6ff 100%, #85858d 100.6%, #090910 102%, #1f2029 106%, #030304 124%, #15151b 146%;
+  --duration: 9s;
+  --drift: translate(4vw, 3vh) skewY(-3deg);
+  --depth: -9vh;
+}
+.crest {
+  --ellipse: 117vw 80vh at 140vw 141vh;
+  --light: #5156d4 24%, #99b3ff 55%, #bbcaff 69%, #736bf1 84%, #5b64ec 92%, #adb2ff 98%, #fff 99.9%, transparent 100.4%;
+  --dark: #030304 64%, #111217 83%, #3e3f46 93%, #8e9097 98%, #55565c 99.5%, transparent 101%;
+  --duration: 11s;
+  --drift: translate(-3vw, -4vh) scaleX(1.06);
+  --depth: -12vh;
+}
+
+/* Soften highlights behind the text without covering the right edge. */
+.waves::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--surface) 10%, transparent 94%);
+  opacity: .38;
+}
+@media (max-width: 720px) {
+  .swell { --ellipse: 142vw 88vh at 8vw -1vh }
+  .waves::after {
+    background: linear-gradient(90deg, var(--surface), transparent 130%);
+  }
+  [data-theme=dark] .waves::after { background: #030304 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave::before { transition: opacity .45s }
+  .wave { animation: drift var(--duration) ease-in-out infinite alternate }
+  @supports (animation-timeline: scroll()) {
+    .wave {
+      animation: drift var(--duration) ease-in-out infinite alternate, tide linear both;
+      animation-timeline: auto, scroll(root);
+    }
+  }
+}
+@keyframes drift {
+  to { transform: var(--drift) }
+}
+@keyframes tide {
+  35% { translate: 0 var(--depth) }
+  68% { translate: 0 calc(var(--depth) * -.65) }
+  100% { translate: 0 calc(var(--depth) * .55) }
+}

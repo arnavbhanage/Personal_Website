@@ -1,0 +1,164 @@
+#projects { padding-top: 30px }
+#projects h2 { margin-bottom: 22px; font-size: clamp(36px, 6.5svh, 70px) }
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: clamp(18px, 2.5svh, 28px);
+  max-width: clamp(880px, 106svh, 1080px);
+}
+.tilt { perspective: 1000px }
+.tilt:hover { z-index: 1 }
+.project-card, .project-dialog {
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--edge), 0 8px 32px #0e123014;
+  text-shadow: none;
+}
+.project-card {
+  position: relative;
+  height: 100%;
+  background: color-mix(in srgb,var(--surface) 70%, transparent);
+  backdrop-filter: blur(18px);
+  padding: 9px;
+  transition: transform .42s cubic-bezier(.18,.8,.24,1);
+}
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--shine);
+  pointer-events: none;
+}
+.tilt:hover .project-card { transition-duration: .14s }
+.project-cover {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  aspect-ratio: 2.12;
+  color: white;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.project-card .project-cover { border-radius: 16px }
+.project-cover > svg:first-child:not(.lucide), .project-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.flowora { background: radial-gradient(ellipse at 18% 120%, #6bebd7, transparent 70%), linear-gradient(135deg,#08506b,#087073 55%,#031f37) }
+.flowora svg { filter: drop-shadow(0 1px 5px #00333f42) }
+.aml { background: radial-gradient(ellipse at center, #2555a0, #091b40 67%, #05132c) }
+.scan {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 16cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #143c79;
+  border: 1px solid #95cdff99;
+  box-shadow: 0 0 0 1.6cqw #448dff30, inset 0 0 20px #549cff70;
+}
+.scan svg { width: 8cqw; height: 8cqw }
+.pqc {
+  background: radial-gradient(ellipse at 50% 120%, #5636af, transparent 70%), #100d24;
+  color: #eae0ff;
+}
+.pqc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#c1a6ff8f 1px, transparent 1.5px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(ellipse at center, transparent 24%, #000 86%);
+}
+.encrypted { font: 500 4.7cqw/1.2 Consolas, monospace; letter-spacing: .04em }
+.project-info { padding: 14px 13px 10px }
+.project-info h3 {
+  font-size: clamp(18px,1.6vw,24px);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.project-info button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  gap: 8px;
+  letter-spacing: inherit;
+  background: transparent;
+  padding: 0;
+}
+.project-info button svg { flex-shrink: 0; opacity: .68 }
+.project-info button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+}
+.project-info button:focus-visible { outline: 0 }
+.project-info button:focus-visible::after { box-shadow: inset 0 0 0 3px var(--ring) }
+.project-info p { font-size: 15px; line-height: 1.48; margin-top: .42em; opacity: .8; letter-spacing: -.015em }
+.direct-link, .close-project {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 12px #0002;
+  z-index: 1;
+}
+.direct-link:hover, .close-project:hover { background: var(--ink); color: var(--surface) }
+html:has(.project-dialog[open]) { overflow: hidden }
+.project-dialog {
+  position: fixed;
+  padding: 0;
+  width: min(90vw, 720px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+.project-dialog::backdrop {
+  background: #08091f70;
+  backdrop-filter: blur(12px);
+}
+.project-dialog .project-info { padding: clamp(20px, 4vw, 34px) }
+.project-dialog h3 { font-size: clamp(24px, 3vw, 36px) }
+.project-dialog p { font-size: clamp(16px, 1.5vw, 18px) }
+.visit {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 13px 19px;
+  border-radius: 32px;
+  color: var(--surface);
+  background: var(--ink);
+  margin-top: 24px;
+}
+@media (max-width: 740px) {
+  .project-grid { grid-template-columns: minmax(0,1fr) }
+  .project-info { padding: 16px 8px 12px }
+  .close-project, .direct-link { top: 13px; right: 13px; width: 36px; height: 36px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-dialog::backdrop { transition: opacity .22s }
+  .project-dialog[data-closing]::backdrop { opacity: 0 }
+  @starting-style { .project-dialog[open]::backdrop { opacity: 0 } }
+}
