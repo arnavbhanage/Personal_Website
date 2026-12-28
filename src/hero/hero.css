@@ -1,0 +1,79 @@
+#home.drone-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.drone-hero h1 {
+  --cap: min(59vw / var(--line-width), 31svh / var(--line-height));
+  margin: 0;
+  font-size: calc(var(--cap) * 1.36);
+  width: calc(var(--cap) * var(--line-width));
+  height: calc(var(--cap) * var(--line-height));
+  font-weight: 720;
+  line-height: 0.87;
+  letter-spacing: -0.045em;
+}
+.drone-hero h1 span {
+  display: block;
+}
+.drone-hero:is([data-flight='playing'], [data-flight='complete']) h1 {
+  opacity: 0;
+}
+.flight-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.flight-stage canvas {
+  display: block;
+}
+.drone-hero[data-flight='complete'] canvas {
+  filter: drop-shadow(0 5px 5px #0b17321a);
+}
+.flight-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  position: absolute;
+  bottom: 6%;
+  right: 5%;
+  padding: 12px 17px;
+  border: 1px solid var(--edge);
+  border-radius: 32px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  z-index: 2;
+}
+.flight-control:hover {
+  background: var(--surface);
+}
+@media (max-width: 720px) {
+  .drone-hero h1 {
+    --cap: min(88vw / var(--line-width), 32svh / var(--line-height));
+  }
+  .flight-control {
+    bottom: 8%;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drone-hero[data-flight='playing'] > p {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  .drone-hero > p {
+    transition:
+      opacity 0.42s,
+      transform 0.5s;
+  }
+  main:has(.drone-hero[data-flight='playing']) .scroll-stroke {
+    opacity: 0.055;
+  }
+  main:has(.drone-hero) .scroll-stroke {
+    transition: opacity 0.65s;
+  }
+}

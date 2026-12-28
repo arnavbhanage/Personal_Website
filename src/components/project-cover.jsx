@@ -1,38 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
 import { ScanSearch, LockKeyhole } from 'lucide-react'
-
-function EncryptedText({ text }) {
-  const ref = useRef(null)
-  const [display, setDisplay] = useState(text)
-  useEffect(() => {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const symbols = '01#%&@$+?*'
-    let timer
-    function reveal() {
-      clearInterval(timer)
-      if (motion.matches) return setDisplay(text)
-      let step = -3
-      timer = setInterval(() => {
-        step++
-        setDisplay([...text].map((letter, i) =>
-          letter === ' ' || i < step ? letter : symbols[Math.floor(Math.random() * symbols.length)]
-        ).join(''))
-        if (step >= text.length) clearInterval(timer)
-      }, 45)
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) reveal()
-    }, { threshold: .6 })
-    observer.observe(ref.current)
-    motion.addEventListener('change', reveal)
-    return () => {
-      observer.disconnect()
-      motion.removeEventListener('change', reveal)
-      clearInterval(timer)
-    }
-  }, [text])
-  return <span ref={ref} className="encrypted">{display}</span>
-}
 
 function Flowora() {
   return (
@@ -74,6 +40,8 @@ function Network() {
   )
 }
 
+const pqcTitle = 'POST-QUANTUM CRYPTOGRAPHY'
+
 export function ProjectCover({ project }) {
   return (
     <span className={'project-cover ' + project.id} aria-hidden="true">
@@ -83,7 +51,7 @@ export function ProjectCover({ project }) {
           {project.id === 'aml' && <Network />}
           {project.id === 'pqc' && <>
             <LockKeyhole size={32} />
-            <EncryptedText text="POST-QUANTUM CRYPTOGRAPHY" />
+            <span className="encrypted" data-title={pqcTitle}>{pqcTitle}</span>
           </>}
         </>
       )}

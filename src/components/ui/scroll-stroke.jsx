@@ -1,26 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { gsap, useGSAP, motionAllowed } from '../../gsap'
 
 export function ScrollStroke() {
   const svg = useRef(null)
   const stroke = useRef(null)
 
-  useEffect(() => {
+  useGSAP(() => {
     const canvas = svg.current
     const path = stroke.current
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let length
     let firstLoop
+    let trigger
     let frame
-
-    function draw() {
-      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      const progress = Math.min(1, Math.max(0, window.scrollY / range))
-      path.style.strokeDashoffset = motion.matches ? 0 : (length - firstLoop) * (1 - progress)
-    }
+    let size
 
     function layout() {
       const { width, height } = canvas.getBoundingClientRect()
       const hero = canvas.parentElement.querySelector('#home').offsetHeight
+      const nextSize = [width, height, hero].join(':')
+      if (nextSize === size) return
+      size = nextSize
       const compact = width < 720
       // Keep the curls round on wide screens and move them above the name on phones.
       const unit = Math.min(width * (compact ? .91 : .56), hero * .94) / 600
@@ -66,26 +64,33 @@ export function ScrollStroke() {
         tangent = [width - inset * .38, y + step * 1.25]
       }
       path.setAttribute('d', d)
-      length = path.getTotalLength()
-      path.style.strokeDasharray = length
-      draw()
+      if (trigger) {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(() => trigger?.refresh())
+      }
     }
 
-    function schedule() {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(draw)
-    }
+    layout()
+    const media = gsap.matchMedia()
+    media.add(motionAllowed, () => {
+      // Keep the signature loop visible at the top and draw the remaining
+      // stroke at the same pace as the document, including after resize.
+      const tween = gsap.fromTo(path, { drawSVG: () => '0 ' + firstLoop }, {
+        drawSVG: '100%',
+        ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: true, invalidateOnRefresh: true },
+      })
+      trigger = tween.scrollTrigger
+      return () => { trigger = null }
+    })
     const observer = new ResizeObserver(layout)
     observer.observe(canvas)
-    window.addEventListener('scroll', schedule, { passive: true })
-    motion.addEventListener('change', draw)
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      motion.removeEventListener('change', draw)
+      media.revert()
     }
-  }, [])
+  }, { scope: svg })
 
   return (
     <svg ref={svg} aria-hidden="true" className="scroll-stroke" fill="none">

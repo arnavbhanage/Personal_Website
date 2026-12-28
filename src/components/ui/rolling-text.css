@@ -7,7 +7,9 @@
   margin: -.16em -.08em;
 }
 
-.roll-line + .roll-line { margin-top: -.32em }
+/* Divide the shared leading between rows while keeping the descender on g. */
+.roll-line:first-child { clip-path: inset(0 0 .16em) }
+.roll-line + .roll-line { margin-top: -.32em; clip-path: inset(.16em 0 0) }
 .roll-line [data-letter] { position: relative }
 .roll-line [data-letter]::after {
   content: attr(data-letter);

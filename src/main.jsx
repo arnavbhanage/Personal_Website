@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { RollingText } from './components/ui/rolling-text'
+import { DroneHero } from './hero/DroneHero'
 import { ScrollStroke } from './components/ui/scroll-stroke'
 import './waves.css'
 
-import { BriefcaseBusiness, FolderOpen, Award, Mail, Sun, Moon } from 'lucide-react'
+import { BriefcaseBusiness, FolderOpen, Award, Mail } from 'lucide-react'
+import { ThemeIcon } from './components/ui/theme-icon'
+import { usePageMotion } from './use-page-motion'
 import { Projects } from './components/projects'
 import './navigation.css'
 
@@ -18,7 +20,7 @@ const links = [
 function useActiveSection() {
   const [active, setActive] = useState('')
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const sections = [...document.querySelectorAll('main section')]
     const initial = document.getElementById(location.hash.slice(1))
     if (sections.includes(initial)) initial.scrollIntoView({ behavior: 'instant' })
@@ -64,7 +66,6 @@ function Header() {
   const index = links.findIndex(([label]) => label.toLowerCase() === active)
   // Research has no nav item. Fade the highlight in place until Contact.
   const position = active === 'research' ? 2 : Math.max(0, index)
-  const ThemeIcon = dark ? Moon : Sun
 
   function toggleTheme() {
     const mode = dark ? 'light' : 'dark'
@@ -91,7 +92,7 @@ function Header() {
           ))}
         </div>
         <button className="switch" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark}>
-          <ThemeIcon size={19} />
+          <ThemeIcon dark={dark} />
         </button>
       </nav>
     </header>
@@ -99,6 +100,9 @@ function Header() {
 }
 
 function App() {
+  const main = useRef(null)
+  usePageMotion(main)
+
   return (
     <>
       <div className="waves" aria-hidden="true">
@@ -107,12 +111,11 @@ function App() {
         <div className="wave crest" />
       </div>
       <Header />
-      <main>
+      <main ref={main}>
         <ScrollStroke />
-        <section id="home">
-          <RollingText text="Arnav Bhanage" />
+        <DroneHero name="Arnav Bhanage">
           <p>Computer Engineering student at TCET<br/>AI intern at Reliance Jio</p>
-        </section>
+        </DroneHero>
         <div className="drafts">
           <section id="experience">
             <h2>Experience</h2>
