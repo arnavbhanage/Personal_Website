@@ -4,16 +4,18 @@ import { DroneHero } from './hero/DroneHero'
 import { ScrollStroke } from './components/ui/scroll-stroke'
 import './waves.css'
 
-import { BriefcaseBusiness, FolderOpen, Award, Mail } from 'lucide-react'
+import { BriefcaseBusiness, FolderOpen, GraduationCap, Mail, BookOpen } from 'lucide-react'
 import { ThemeIcon } from './components/ui/theme-icon'
 import { usePageMotion } from './use-page-motion'
 import { Projects } from './components/projects'
+import { About, Experience, Research, Profile } from './components/profile'
 import './navigation.css'
 
 const links = [
   ['Experience', BriefcaseBusiness, '#347bf6'],
+  ['Research', BookOpen, '#147aaf'],
   ['Projects', FolderOpen, '#8654ec'],
-  ['Certification', Award, '#ef8631'],
+  ['Learning', GraduationCap, '#ef8631'],
   ['Contact', Mail, '#10ac90'],
 ]
 
@@ -23,7 +25,7 @@ function useActiveSection() {
   useLayoutEffect(() => {
     const sections = [...document.querySelectorAll('main section')]
     const initial = document.getElementById(location.hash.slice(1))
-    if (sections.includes(initial)) initial.scrollIntoView({ behavior: 'instant' })
+    if (initial?.closest('main section')) initial.scrollIntoView({ behavior: 'instant' })
 
     function currentId() {
       const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
@@ -63,9 +65,13 @@ function useActiveSection() {
 function Header() {
   const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark')
   const active = useActiveSection()
-  const index = links.findIndex(([label]) => label.toLowerCase() === active)
-  // Research has no nav item. Fade the highlight in place until Contact.
-  const position = active === 'research' ? 2 : Math.max(0, index)
+  const index = links.findIndex(([label, , , id]) => (id ?? label.toLowerCase()) === active)
+  // In between linked sections, fade the highlight where it last rested.
+  const [lastIndex, setLastIndex] = useState(0)
+  useLayoutEffect(() => {
+    if (index >= 0) setLastIndex(index)
+  }, [index])
+  const position = index < 0 ? lastIndex : index
 
   function toggleTheme() {
     const mode = dark ? 'light' : 'dark'
@@ -77,13 +83,13 @@ function Header() {
   return (
     <header>
       <nav aria-label="Main">
-        <div className="nav-links">
+        <div className="nav-links" style={{ '--link-count': links.length }}>
           <span aria-hidden="true" className="nav-highlight" style={{
             transform: `translateX(${position * 100}%)`,
             opacity: index < 0 ? 0 : 1,
           }} />
-          {links.map(([label, Icon, tint], i) => (
-            <a key={label} href={'#' + label.toLowerCase()} aria-current={index === i ? 'location' : undefined}>
+          {links.map(([label, Icon, tint, id], i) => (
+            <a key={label} href={'#' + (id ?? label.toLowerCase())} aria-current={index === i ? 'location' : undefined}>
               <span className="glass-icon" style={{ '--tint': tint }} aria-hidden="true">
                 <Icon size={18} strokeWidth={1.8} />
               </span>
@@ -117,28 +123,11 @@ function App() {
           <p>Computer Engineering student at TCET<br/>AI intern at Reliance Jio</p>
         </DroneHero>
         <div className="drafts">
-          <section id="experience">
-            <h2>Experience</h2>
-            <h3>Reliance Jio · AI intern</h3>
-            <p>I’m currently interning at Reliance Jio. I’m especially interested in how banks can use applied AI to understand transactions and spot unusual activity.</p>
-            <h3>Model United Nations · Research Head</h3>
-            <p>I’ve taken on a leadership role as Research Head for Model United Nations.</p>
-          </section>
+          <About />
+          <Experience />
+          <Research />
           <Projects />
-          <section id="certification">
-            <h2>Certification</h2>
-            <p>Completed courses and courses in progress. I’ll add course titles and credentials here.</p>
-          </section>
-          <section id="research">
-            <h2>Research interests</h2>
-            <p>How do payments move between banks? What can transaction data tell us about risk? These questions guide my interest in FinTech, payment infrastructure and financial intelligence.</p>
-            <h3>Currently exploring</h3>
-            <p>MCP, RCA, AI agents and financial system architecture.</p>
-          </section>
-          <section id="contact">
-            <h2>Contact</h2>
-            <p>I’d be happy to discuss applied AI, payment security and research opportunities.</p>
-          </section>
+          <Profile />
         </div>
       </main>
     </>

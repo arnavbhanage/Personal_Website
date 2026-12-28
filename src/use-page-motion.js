@@ -6,7 +6,7 @@ function sectionSequences(root, compact) {
 
     // The outer tile enters with the section. Its child retains the CSS
     // perspective tilt, so no two effects write the same transform.
-    const items = section.querySelectorAll(':scope > h3, :scope > p, .tilt')
+    const items = section.querySelectorAll(':scope > h3, :scope > p, :scope > [data-reveal], .tilt')
     const timeline = gsap.timeline({
       defaults: { ease: 'power2.out', clearProps: 'transform,opacity' },
       scrollTrigger: { trigger: section, start: 'top 92%', once: true },

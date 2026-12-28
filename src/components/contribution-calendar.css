@@ -1,0 +1,99 @@
+.contributions {
+  margin: clamp(24px, 3vw, 46px) 0 0;
+  padding: clamp(16px, 2.4vw, 32px);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+  --low: #c3cbff;
+  --mid: #959ff9;
+  --high: #655edf;
+  --peak: #3f30b3;
+}
+[data-theme='dark'] .contributions {
+  --low: #43436d;
+  --mid: #6366b0;
+  --high: #959bfa;
+  --peak: #d2d7ff;
+}
+.contributions figcaption,
+.chart-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.contributions h3 {
+  font-size: clamp(20px, 2vw, 29px);
+}
+.contributions a {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--label);
+}
+.year-total {
+  margin-top: 6px;
+  font-size: clamp(13px, 1.2vw, 16px);
+}
+.contribution-weeks {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(2px, 0.28vw, 5px);
+  margin-top: 38px;
+  user-select: none;
+}
+.contributions [data-level] {
+  aspect-ratio: 1;
+  border-radius: clamp(2px, 0.26vw, 5px);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  position: relative;
+}
+.contributions [data-level='1'] {
+  background: var(--low);
+}
+.contributions [data-level='2'] {
+  background: var(--mid);
+}
+.contributions [data-level='3'] {
+  background: var(--high);
+}
+.contributions [data-level='4'] {
+  background: var(--peak);
+}
+.contributions [data-selected] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.contribution-weeks span {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  font-size: 12px;
+  pointer-events: none;
+}
+.chart-key {
+  margin-top: 15px;
+  font-size: 13px;
+}
+.chart-key span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.chart-key i {
+  width: 12px;
+}
+@media (max-width: 640px) {
+  .chart-key {
+    font-size: 12px;
+  }
+  .contributions figcaption {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .contributions a {
+    font-size: 14px;
+  }
+}
