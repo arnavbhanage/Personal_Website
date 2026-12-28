@@ -90,7 +90,7 @@ function Scene({
       // Budget for cold WebGL startup without rushing the choreography on
       // a slow network. A warm replay always gets the full sequence.
       const setupTime = startTime.current - requestedAt
-      playTime.current = Math.max(5500, Math.min(7350, 7750 - setupTime))
+      playTime.current = Math.max(5400, Math.min(7350, 7400 - setupTime))
       started()
       invalidate()
     },
@@ -162,11 +162,14 @@ function Scene({
 
 export default function Stage(props: Props) {
   const light = useMemo(() => matchMedia('(max-width: 720px), (pointer:coarse)').matches, [])
+  // Render one sharper, stationary frame on phones after the fleet departs.
+  const maxDpr = light ? (props.skip ? 2 : 1.2) : 1.6
   return (
     <div className="flight-stage" aria-hidden="true">
       <Canvas
         frameloop="demand"
-        dpr={[1, light ? 1.2 : 1.6]}
+        dpr={[1, maxDpr]}
+        resize={{ scroll: false }}
         gl={{ alpha: true, antialias: !light, powerPreference: light ? 'low-power' : 'default' }}
       >
         <Scene {...props} light={light} />
