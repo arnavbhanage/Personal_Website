@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["src/hero"]
+  "include": ["src/hero", "src/construction"]
 }

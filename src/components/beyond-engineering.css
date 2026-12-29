@@ -1,0 +1,150 @@
+.interests {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--glass);
+  box-shadow: inset 0 1px 3px #ffffff4a, 0 7px 25px #12142c08;
+  backdrop-filter: blur(18px);
+  text-shadow: none;
+}
+.interests figure {
+  margin: 0;
+  min-width: 0;
+  padding: clamp(18px, 2vw, 30px);
+  container-type: inline-size;
+  font-size: clamp(14px, 1.1vw, 16px);
+  letter-spacing: -.022em;
+}
+.interests figure:nth-child(even) { border-left: 1px solid var(--rule) }
+.interests figure:nth-child(n+3) { border-top: 1px solid var(--rule) }
+.interests figcaption {
+  margin-bottom: 16px;
+  font-size: clamp(19px, 4.9cqw, 24px);
+  font-weight: 550;
+  letter-spacing: -.04em;
+}
+.interests ul { margin: 0 }
+.interest-pair {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  align-items: center;
+  gap: 6%;
+  min-height: 132px;
+}
+.pitch { width: 100%; color: var(--label) }
+.pitch-surface { fill: color-mix(in srgb, var(--accent) 13%, transparent) }
+.match-ball { transform: translate(108px, 75px) }
+.sports-notes { display: grid; gap: 6px; line-height: 1.27 }
+.sports-notes strong { font-size: 1.08em; font-weight: 600 }
+.sports-notes div { display: flex; flex-wrap: wrap; gap: 0 7px; font-weight: 550 }
+.sports-notes div span { width: 6.5em; font-weight: 400; color: var(--muted) }
+.club {
+  border-left: 4px solid;
+  padding-left: 8px;
+  border-image: linear-gradient(#2456a0 50%, #a5214c 50%) 1;
+  margin: 2px 0;
+}
+.vinyl {
+  width: min(100%, 138px);
+  border-radius: 50%;
+  justify-self: center;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-radial-gradient(circle, transparent 0 1.5px, #e6edff28 1.7px 2.2px, transparent 2.5px 3px),
+    conic-gradient(from 35deg, #090918, #464963 19%, #060613 27%, #121429 42%, #080816 55%, #585e78 69%, #090919 78%, #090918);
+  box-shadow: inset 0 0 0 3px #101221, 0 5px 10px #04091f26;
+}
+.vinyl div {
+  width: 41%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #11121d 0 8%, #f6f9ff 9% 11%, transparent 12%),
+    linear-gradient(135deg, #b6dcff 25%, #736bf1 53%, #273576);
+  box-shadow: 0 0 0 3px #050510;
+}
+.soundwave {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-bottom: 11px;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.soundwave path { transform-origin: center }
+.music ul { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px }
+.story-tree, .interest-map {
+  display: grid;
+  align-items: center;
+  font-weight: 500;
+  font-size: clamp(13px, 3.45cqw, 16px);
+}
+.story-tree { grid-template-columns: 34% 1fr; gap: 5% }
+.story-tree svg, .mun-hub svg { width: 100%; height: 96px; display: block; color: var(--label) }
+.story-tree li, .interest-map li { display: flex; align-items: center; min-height: 32px }
+.story-tree li { position: relative }
+.story-tree li::before {
+  content: '';
+  position: absolute;
+  left: -6cqw;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--label);
+}
+.interest-note { color: var(--muted); margin-top: 12px; line-height: 1.35; text-wrap: pretty }
+.interest-map { grid-template-columns: 1fr 40% 1fr; gap: 1.5% }
+.interest-map ul:first-child li { justify-content: end; text-align: right }
+.mun-hub { position: relative; display: grid; place-items: center }
+.mun-hub strong {
+  position: absolute;
+  width: max-content;
+  text-align: center;
+  line-height: 1.4;
+  font-weight: 550;
+  font-size: clamp(12px, 3.12cqw, 15px);
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--surface) 86%, var(--accent));
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+}
+.choice-trace { stroke-dasharray: 1; stroke-dashoffset: 1 }
+@container (max-width: 375px) {
+  .interest-pair { grid-template-columns: 28% 1fr; gap: 4%; min-height: 0; font-size: 13px }
+  .sports-notes div span { width: auto }
+  .music ul { gap: 6px 4px; font-size: 12px }
+  .story-tree { grid-template-columns: 26% 1fr }
+  .interest-map { grid-template-columns: 1fr minmax(104px, 39%) 1fr; gap: 2%; font-size: 12px }
+  .mun-hub strong { font-size: 11px; padding: 8px 5px }
+  .interest-note { font-size: 13px }
+}
+@media (max-width: 850px) {
+  .interests { grid-template-columns: 1fr }
+  .interests figure:nth-child(even) { border-left: 0 }
+  .interests figure + figure { border-top: 1px solid var(--rule) }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sports:hover .match-ball { animation: goal 1s ease-in-out forwards }
+  @keyframes goal {
+    42% { transform: translate(132px, 75px) rotate(118deg) }
+    to { transform: translate(152px, 56px) rotate(258deg) }
+  }
+  .vinyl { transition: transform 1.3s cubic-bezier(.22,.65,.3,1) }
+  .music:hover .vinyl { transform: rotate(105deg) }
+  .music:hover .soundwave path { animation: levels .7s ease-in-out 3 alternate }
+  @keyframes levels { 50% { transform: scaleY(.42) } }
+  .choice-trace { transition: stroke-dashoffset .7s ease }
+  .stories:hover .choice-trace { stroke-dashoffset: 0 }
+  .stories li, .mun-hub strong, .mun-hub svg { transition: transform .4s ease, color .4s }
+  .stories:hover li:first-child { color: var(--label) }
+  .stories:hover li:first-child::before { background: var(--accent) }
+  .academics:hover .mun-hub svg { transform: scaleX(1.05); color: var(--accent) }
+  .academics:hover .mun-hub strong { transform: scale(1.055) }
+}

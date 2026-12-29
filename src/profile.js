@@ -7,11 +7,11 @@ export const contact = {
 }
 
 export const experience = {
-  company: 'Reliance Jio',
-  role: 'AI Intern',
+  company: 'JIO',
+  role: 'Intern',
   period: 'Present',
   description:
-    'I’m helping develop an internal AI tool that analyses system logs to automate root cause analysis (RCA). The goal is to improve reliability and reduce the need for manual intervention.',
+    'Contributing to an AI-driven operational intelligence tool for automated root cause analysis (RCA) using system logs. Working on intelligent diagnostic workflows to identify system anomalies, investigate failures and recommend corrective actions. Exploring proactive remediation mechanisms to automate issue resolution and reduce manual intervention.',
   goals: [
     ['Log analysis', 'Spot unusual patterns in system logs before they become larger problems.'],
     ['System diagnostics', 'Trace anomalies back to their likely root causes.'],
@@ -40,9 +40,9 @@ export const papers = [
 ]
 
 export const about = [
-  'I’m a Computer Engineering undergraduate interested in how AI can make financial systems more useful and reliable.',
-  'I’m drawn to applied AI engineering because a prediction is only part of the problem. How should a banking system respond when a payment looks unusual? How can it protect the transaction without getting in the way of the person making it?',
-  'Those questions guide what I’m learning about banking technology, payment infrastructure and secure transaction processing.',
+  'I am a third-year Computer Engineering student at Thakur College of Engineering and Technology, currently interning at Jio in the AI domain.',
+  'My interests lie at the intersection of artificial intelligence, financial technology and backend engineering, with a particular focus on intelligent financial infrastructure, payment systems and transaction security.',
+  'I am passionate about building reliable, scalable systems that address real-world problems through applied machine learning, data-driven decision-making and secure system design.',
 ]
 
 export const education = {
@@ -57,7 +57,7 @@ export const leadership = {
   guide: '/TCET-MUN-2026-SPECPOL.pdf',
   organisation: 'TCET Model United Nations',
   description:
-    'I led a three-member research team for an 80-delegate conference. I coordinated the drafting and review of committee materials, and we checked the claims delegates would rely on in debate.',
+    'Led a three-member research team for an 80-delegate conference and approved committee materials. Wrote and reviewed research guides for factual accuracy and compliance with conference procedures.',
 }
 
 // Add a credential URL when available. Use status for courses still underway.
@@ -82,13 +82,18 @@ export const skills = {
     ['Backend development', 'FastAPI, Flask, REST APIs, SQLite and testing with pytest'],
   ],
   exploring: [
-    ['Intelligent automation', 'AI agents, Model Context Protocol (MCP) and root cause analysis'],
+    ['Intelligent automation', 'AI agents, Model Context Protocol (MCP) and root cause analysis (RCA)'],
     ['Financial infrastructure', 'Banking systems, cash flow forecasting and payment processing'],
     ['Transaction security', 'Post-quantum cryptography and secure financial transactions'],
   ],
 }
 
 export const personal = {
-  recognition: 'I received a Special Mention at TCET MUN 2024.',
-  football: 'FC Barcelona supporter',
+  recognition: 'Special Mention · TCET MUN 2024',
+  football: 'FC Barcelona supporter since 2015',
+  inspiration: 'Lionel Messi',
+  prospect: 'Lamine Yamal',
+  artists: ['The Weeknd', 'Tame Impala', 'Travis Scott', 'Olivia Dean', 'Don Toliver', 'The Marías'],
+  games: ['Life is Strange', 'Detroit: Become Human', 'The Walking Dead'],
+  interests: ['Geopolitics', 'Leadership', 'Public speaking', 'Finance', 'Reading', 'Personal growth'],
 }

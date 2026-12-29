@@ -1,12 +1,11 @@
+import { Shortcuts, version } from '../interactions'
 import {
   ArrowDownRight,
   ArrowUp,
   ArrowUpRight,
-  Download,
   FileText,
   Logs,
   Mail,
-  MicVocal,
   ScanSearch,
   Wrench,
 } from 'lucide-react'
@@ -18,11 +17,11 @@ import {
   leadership,
   certifications,
   papers,
-  personal,
   skills,
 } from '../profile'
 import './profile.css'
 import { ContributionCalendar } from './contribution-calendar'
+import { BeyondEngineering } from './beyond-engineering'
 
 const steps = [Logs, ScanSearch, Wrench]
 
@@ -93,7 +92,7 @@ export function Research() {
 export function About() {
   return (
     <section className="profile-section bio" id="about">
-      <h2>About me</h2>
+      <h2>About Me</h2>
       <div data-reveal>
         {about.map((text) => (
           <p key={text}>{text}</p>
@@ -109,7 +108,7 @@ export function About() {
             Skills <ArrowDownRight />
           </a>
           <a href="#beyond">
-            Beyond engineering <ArrowDownRight />
+            Beyond Engineering <ArrowDownRight />
           </a>
         </div>
       </div>
@@ -133,10 +132,7 @@ function Background() {
         <Certifications />
       </section>
       <section id="leadership" className="profile-section credential">
-        <h2>
-          <MicVocal aria-hidden="true" />
-          Leadership
-        </h2>
+        <h2>Leadership</h2>
         <div data-reveal>
           <h3>{leadership.role}</h3>
           <strong>{leadership.organisation}</strong>
@@ -178,7 +174,7 @@ function Certifications() {
 function Skills() {
   return (
     <section id="skills" className="profile-section">
-      <h2>Skills &amp; interests</h2>
+      <h2>Skills &amp; Interests</h2>
       <div className="skills-columns" data-reveal>
         {[
           ['Applied skills', skills.applied],
@@ -205,8 +201,7 @@ function Skills() {
 function Contact() {
   return (
     <section id="contact" className="profile-section">
-      <h2>Get in touch</h2>
-      <p>I’d love to talk about applied AI, financial technology or research opportunities.</p>
+      <h2>Get in Touch</h2>
       <div className="contact-links" data-reveal>
         <a className="email-link" href={'mailto:' + contact.email}>
           <Mail />
@@ -218,12 +213,15 @@ function Contact() {
         <a href={contact.github} target="_blank" rel="noopener noreferrer">
           GitHub <ArrowUpRight />
         </a>
-        <a href={contact.resume} download>
-          Download résumé <Download />
+        <a href={contact.resume} target="_blank" rel="noopener noreferrer">
+          Resume <ArrowUpRight />
         </a>
+        <a href="/?card">Business card <ArrowUpRight /></a>
       </div>
       <footer data-reveal>
         <span>Arnav Bhanage</span>
+        <a href="/?changelog">v{version} · Changelog</a>
+        <Shortcuts />
         <a href="#home">
           Back to top <ArrowUp size={16} />
         </a>
@@ -237,13 +235,7 @@ export function Profile() {
     <>
       <Background />
       <Skills />
-      <section id="beyond" className="profile-section bio">
-        <h2>Beyond engineering</h2>
-        <div data-reveal>
-          <p>{personal.recognition}</p>
-          <p>{personal.football}</p>
-        </div>
-      </section>
+      <BeyondEngineering />
       <Contact />
     </>
   )

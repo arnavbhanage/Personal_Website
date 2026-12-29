@@ -26,6 +26,7 @@ async function getYear(signal) {
     signal,
     referrerPolicy: 'no-referrer',
     credentials: 'omit',
+    cache: 'no-store',
   })
   if (!response.ok) throw new Error('Calendar unavailable')
   const { contributions } = await response.json()
@@ -85,18 +86,48 @@ export function ContributionCalendar() {
     const size = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < 660))
     size.observe(ref.current)
     const controller = new AbortController()
+    let timer
+    let loading = false
+    let nextRefresh = 0
+
+    async function refresh() {
+      if (loading || document.hidden || Date.now() < nextRefresh) return
+      loading = true
+      const today = Math.floor(Date.now() / dayMs)
+      try {
+        const latest = await getYear(AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]))
+        if (controller.signal.aborted) return
+        setYear(latest)
+        select(null)
+        // The calendar dates use UTC. Retry if the provider is still on yesterday.
+        const current = latest.days.at(-1).date.getTime() >= today * dayMs
+        nextRefresh = current ? (today + 1) * dayMs : Date.now() + 3600000
+      } catch {
+        // Retain the last successful chart during outages.
+        nextRefresh = Date.now() + 3600000
+      } finally {
+        loading = false
+        if (!controller.signal.aborted) {
+          timer = window.setTimeout(refresh, Math.max(0, nextRefresh - Date.now()))
+        }
+      }
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
-        getYear(controller.signal)
-          .then(setYear)
-          .catch(() => setYear(saved))
+        document.addEventListener('visibilitychange', refresh)
+        window.addEventListener('pageshow', refresh)
+        refresh()
       },
       { rootMargin: '500px' },
     )
     observer.observe(ref.current)
     return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('pageshow', refresh)
       controller.abort()
       observer.disconnect()
       size.disconnect()

@@ -1,0 +1,127 @@
+.project-diagram {
+  --canvas: #102039;
+  --tile: #203852;
+  --line: #ffffff36;
+  --signal: #88dafa;
+  --warning: #ffb269;
+  --success: #72eac1;
+  --failure: #ff9299;
+  --soft: #d4e1f1;
+  margin: 0;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 13px clamp(10px, 1.2vw, 17px) 18px;
+  color: #f6fbff;
+  background:
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--signal) 12%, transparent), transparent 58%),
+    radial-gradient(circle, #c0d6ff10 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--canvas);
+  border: 1px solid var(--line);
+}
+.diagram-flowora { --canvas: #082d33; --tile: #13434a; --signal: #78efcb }
+.diagram-pqc { --canvas: #191939; --tile: #2c2b52; --signal: #b7baff }
+.diagram-picky { --canvas: #132545; --tile: #283f66; --signal: #a5d3ff }
+.diagram-toolbar, .reply-option, .style-sample {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.diagram-toolbar {
+  font-size: 11px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--soft);
+  font-weight: 550;
+  padding-left: 5px;
+  min-height: 30px;
+}
+.diagram-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #ffffff0c;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.diagram-toolbar button:hover { background: #ffffff21 }
+.project-diagram button:focus-visible { outline-color: white }
+.project-diagram > svg {
+  width: 100%;
+  display: block;
+  margin: 5px auto 13px;
+  max-width: 424px;
+}
+.project-diagram text {
+  font-family: inherit;
+  font-weight: 550;
+  fill: currentColor;
+  font-size: 15px;
+  letter-spacing: -.015em;
+}
+.project-diagram text:not([text-anchor]) { text-anchor: middle }
+.project-diagram text.small { font-size: 13.5px }
+.project-diagram :is(.route, .signal) { color: var(--signal) }
+.project-diagram .warning { color: var(--warning) }
+.project-diagram .positive { color: var(--success) }
+.project-diagram .negative,
+.diagram-aml .route.warning,
+.diagram-pqc .route.warning { color: var(--failure) }
+.project-diagram .outcome text { font-size: 16px }
+.diagram-flowora .treasury-balances { font-variant-numeric: tabular-nums }
+.diagram-flowora text[text-anchor="end"] { font-weight: 600 }
+.project-diagram .diagram-options { background: #030b1d59; margin: 0 auto; border: 1px solid #ffffff1c }
+.diagram-options button { font-size: 13px; padding-block: 8px }
+.diagram-options button[aria-pressed=true] { background: var(--signal); color: var(--canvas) }
+.project-diagram figcaption {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -.01em;
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: var(--soft);
+  margin: 12px auto 0;
+  max-width: 43ch;
+  min-height: 3lh;
+}
+.reply-demo {
+  font-size: 14px;
+  letter-spacing: -.01em;
+  padding: 4px 5px 15px;
+}
+.style-sample { font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
+.style-sample span, .draft-label { color: var(--soft) }
+.style-sample q { text-align: right }
+.message-bubble {
+  background: var(--tile);
+  border-radius: 18px 18px 18px 3px;
+  width: fit-content;
+  padding: 11px 15px;
+  margin: 17px 0;
+}
+.draft-label { text-align: right; font-size: 12px; margin-bottom: 9px }
+.reply-option {
+  width: fit-content;
+  padding: 9px 13px;
+  border-radius: 16px 16px 3px;
+  border: 1px solid var(--line);
+  color: var(--soft);
+  margin: 6px 0 0 auto;
+}
+.reply-option.preferred { background: var(--signal); color: var(--canvas); font-weight: 550 }
+.reply-option svg { flex-shrink: 0 }
+.match-reason { text-align: right; margin-top: 15px; font-size: 13px; color: var(--soft) }
+.match-reason strong { display: block; margin-bottom: 3px; color: var(--signal) }
+@media (max-width: 420px) {
+  .project-diagram { padding-inline: 8px }
+  .project-diagram figcaption, .reply-demo { font-size: 13px }
+  .project-diagram figcaption { padding-inline: 4px }
+  .style-sample { font-size: 12px }
+  .project-diagram text { font-size: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram-toolbar button { display: none }
+}

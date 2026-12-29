@@ -10,6 +10,9 @@ import { usePageMotion } from './use-page-motion'
 import { Projects } from './components/projects'
 import { About, Experience, Research, Profile } from './components/profile'
 import './navigation.css'
+import { useIcon, ReadingProgress } from './interactions'
+import { ExtraPage, view } from './extras'
+import './extras.css'
 
 const links = [
   ['Experience', BriefcaseBusiness, '#347bf6'],
@@ -65,6 +68,7 @@ function useActiveSection() {
 function Header() {
   const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark')
   const active = useActiveSection()
+  useIcon(active, dark)
   const index = links.findIndex(([label, , , id]) => (id ?? label.toLowerCase()) === active)
   // In between linked sections, fade the highlight where it last rested.
   const [lastIndex, setLastIndex] = useState(0)
@@ -82,6 +86,7 @@ function Header() {
 
   return (
     <header>
+      <ReadingProgress />
       <nav aria-label="Main">
         <div className="nav-links" style={{ '--link-count': links.length }}>
           <span aria-hidden="true" className="nav-highlight" style={{
@@ -105,22 +110,17 @@ function Header() {
   )
 }
 
-function App() {
+function Portfolio() {
   const main = useRef(null)
   usePageMotion(main)
 
   return (
     <>
-      <div className="waves" aria-hidden="true">
-        <div className="wave sky" />
-        <div className="wave swell" />
-        <div className="wave crest" />
-      </div>
       <Header />
       <main ref={main}>
         <ScrollStroke />
         <DroneHero name="Arnav Bhanage">
-          <p>Computer Engineering student at TCET<br/>AI intern at Reliance Jio</p>
+          <p>Computer Engineering student at TCET</p>
         </DroneHero>
         <div className="drafts">
           <About />
@@ -134,4 +134,13 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+if (view) document.title = { card: 'Business card', changelog: 'Changelog', 404: 'Page not found' }[view] + ' · Arnav Bhanage'
+
+createRoot(document.getElementById('root')).render(<>
+  <div className="waves" aria-hidden="true">
+    <div className="wave sky" />
+    <div className="wave swell" />
+    <div className="wave crest" />
+  </div>
+  {view ? <ExtraPage /> : <Portfolio />}
+</>)

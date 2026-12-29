@@ -1,46 +1,66 @@
 import { useRef, useState } from 'react'
-import { ArrowUpRight, Expand, X } from 'lucide-react'
+import { ArrowUpRight, Box, Expand, PanelsTopLeft, Workflow, X } from 'lucide-react'
 import { gsap, useGSAP, Flip, motionAllowed, decodeTitle } from '../gsap'
 import { ProjectCover } from './project-cover'
+import { ProjectDiagram } from './project-diagrams'
 import './projects.css'
 
 const projects = [
   {
     id: 'flowora',
+    status: 'development',
+    poster: '/projects/flowora.webp',
+    tags: ['Reconciliation', 'Liquidity forecasting', 'PQC'],
     title: 'FLOWORA',
-    summary: 'Cash flow forecasting, liquidity optimisation and financial simulations for individuals and businesses.',
+    heading: 'Payment Reconciliation & Treasury Intelligence Engine',
+    summary: 'A ledger and treasury engine for payment aggregators to reconcile transactions and plan merchant payouts.',
     detail: [
-      'An intelligent financial platform designed to integrate cash flow forecasting, liquidity optimisation and financial simulations across individuals and businesses.',
-      'Explores AI-driven decision support and resilient payment infrastructure.',
+      'Payment aggregators need to know how much they owe merchants and whether settled funds will cover upcoming payouts. I’m building FLOWORA to help payment aggregators answer both questions.',
+      'Its design pairs a double-entry ledger with resilient event processing to account for duplicate or delayed payment events. Automated bank reconciliation would compare ledger entries with settlement records and flag discrepancies.',
+      'The treasury component will forecast liquidity needs and optimise reserves ahead of payouts. The design also includes post-quantum payout authorisation and a simulated financial ecosystem for testing refunds, chargebacks, duplicate transactions, settlement delays and banking failures.',
     ],
   },
   {
     id: 'aml',
+    status: 'development',
+    poster: '/projects/aml.webp',
+    tags: ['Machine learning', 'Risk scoring', 'Explainable AI'],
     title: 'AML — Anti-Money Laundering',
+    heading: 'Anti-Money Laundering System',
     summary: 'Machine learning for detecting suspicious transactions and unusual patterns of behaviour.',
     detail: [
-      'A machine learning-based system designed to identify suspicious financial transactions and anomalous behavioural patterns.',
-      'Aims to enhance transaction monitoring through risk scoring and explainable AI.',
+      'A transfer that looks routine on its own can become suspicious when several accounts move funds through the same intermediary in quick succession. I’m developing AML to help financial crime investigators spot patterns like these.',
+      'The proposed system would compare transaction amounts, timing and counterparties with each account’s usual behaviour. Anomaly detection would highlight unusual activity and contribute to a risk score for prioritising reviews.',
+      'Each alert would explain which behaviours influenced the score, giving investigators a starting point for tracing related transfers and deciding whether a case warrants further investigation.',
     ],
   },
   {
     id: 'picky',
+    status: 'completed',
+    tags: ['Python', 'FastAPI', 'LightGBM'],
     title: 'PickyTalker',
-    summary: 'LLM-generated replies ranked by how closely they match your writing style.',
+    heading: 'Personalised reply selection',
+    summary: 'LLM-generated replies ranked by how closely they match the user’s writing style.',
     detail: [
-      "An AI-powered personalised communication system that ranks LLM-generated responses based on a user's unique writing style.",
-      'Uses LightGBM LambdaRank and behavioural feature engineering to deliver contextually relevant, personalised replies.',
+      'Several replies can answer the same message correctly, yet only one might sound like the person sending it. I built PickyTalker to help users draft replies that reflect their everyday writing habits.',
+      'A Python service built with FastAPI extracts features such as message length, punctuation and capitalisation from previous messages. A language model generates candidate replies. The application ranks them by how closely they match the user’s style and explains which features influenced the selection.',
+      'A separate experimental workflow compares LightGBM LambdaRank with user-specific and population-wide baselines. Automated tests with pytest cover the backend that connects reply generation and ranking.',
     ],
     url: 'https://picky-talker.vercel.app/',
     image: '/projects/pickytalker.jpg',
   },
   {
     id: 'pqc',
+    status: 'development',
+    poster: '/projects/pqc.webp',
+    tags: ['ML-KEM-768', 'ML-DSA-65', 'AES-256-GCM'],
     title: 'Post-Quantum Cryptography (PQC)',
+    heading: 'Post-Quantum Cryptography Infrastructure',
     summary: 'A reusable, quantum-resistant security layer for FLOWORA and other financial applications.',
     detail: [
-      'A modular, quantum-resistant security framework designed to protect financial transactions through post-quantum key establishment, digital signatures and authenticated encryption.',
-      'Built as a reusable security layer that can be integrated into FLOWORA and other financial or transaction-processing applications.',
+      'Financial systems need to protect payment instructions in transit and verify who authorised each transaction. I’m exploring how to preserve those checks as quantum computing poses new risks to public-key cryptography.',
+      'The proposed infrastructure uses ML-KEM-768 to establish shared key material, AES-256-GCM for authenticated encryption and ML-DSA-65 for digital signatures. The receiving system would verify the signature and reject altered instructions before processing a payment.',
+      'The modules are designed for integration into financial applications. In FLOWORA, for example, a treasury service could sign an approved merchant payout for a payment processor to authenticate before releasing funds.',
     ],
   },
 ]
@@ -61,8 +81,24 @@ function tilt(event) {
   card.style.setProperty('--shine', `radial-gradient(circle at ${100*x}% ${100*y}%, #ffffff30, transparent 58%)`)
 }
 
-function ProjectDialog({ project, origin, onDismiss }) {
+function ProjectTitle({ project, expanded }) {
+  const title = expanded ? project.id === 'pqc' ? 'PQC' : project.title.split(' — ')[0] : project.title
+  return project.id === 'pqc'
+    ? <span className="encrypted" data-title={title}>{title}</span>
+    : title
+}
+
+function ProjectMeta({ project }) {
+  return <div className="project-meta">
+    {project.status === 'development' && <span className="development">In Development</span>}
+    {project.status === 'completed' && <span className="completed">Completed</span>}
+    {project.tags.map(tag => <span key={tag}>{tag}</span>)}
+  </div>
+}
+
+function ProjectDialog({ project, origin, clock, onDismiss }) {
   const ref = useRef(null)
+  const [showCover, setShowCover] = useState(false)
 
   const entrance = useRef(null)
   const { contextSafe } = useGSAP(() => {
@@ -107,12 +143,28 @@ function ProjectDialog({ project, origin, onDismiss }) {
       onClose={onDismiss}
       onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <article>
-        <button className="close-project" onClick={close} aria-label="Close project"><X size={19} /></button>
-        <ProjectCover project={project} />
-        <div className="project-info">
-          <h3 id="project-title">{project.title}</h3>
+      <button className="close-project" onClick={close} aria-label="Close project"><X size={19} /></button>
+      <article className="project-info">
+        <div className="project-heading">
+          <h3 id="project-title" aria-label={project.title}><ProjectTitle project={project} expanded /></h3>
+          <h4>{project.heading}</h4>
+        </div>
+        <div className="project-visual">
+          <div role="group" aria-label="Project view" className="project-views">
+            <button aria-pressed={!showCover} onClick={() => setShowCover(false)}>
+              <Workflow size={15} /> How it works
+            </button>
+            <button aria-pressed={showCover} onClick={() => setShowCover(true)}>
+              {project.image ? <><PanelsTopLeft size={15} /> Preview</> : <><Box size={15} /> Construction</>}
+            </button>
+          </div>
+          {showCover
+            ? <ProjectCover project={project} clock={clock} />
+            : <ProjectDiagram project={project} />}
+        </div>
+        <div className="project-copy">
           {project.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <ProjectMeta project={project} />
           {project.url && <a className="visit" href={project.url} target="_blank" rel="noopener noreferrer">
             Visit {project.title} <ArrowUpRight size={17} />
           </a>}
@@ -124,23 +176,30 @@ function ProjectDialog({ project, origin, onDismiss }) {
 
 export function Projects() {
   const [selected, setSelected] = useState(null)
+  // Each card and its expanded view share a playhead. Start mid-task so
+  // adjacent crews have distinct accident beats even on a large screen.
+  const clocks = useRef({ flowora: { current: 0 }, aml: { current: 1.84 }, pqc: { current: .51 } })
+  function open(event, project) {
+    if (event.target.closest('a, .scene-toggle')) return
+    event.currentTarget.querySelector('h3 button').focus({ preventScroll: true })
+    setSelected({ project, origin: event.currentTarget.closest('.tilt'), clock: clocks.current[project.id] })
+  }
   return (
     <section id="projects">
       <h2>Projects</h2>
       <div className="project-grid">
         {projects.map(project => (
           <div key={project.id} className="tilt" onPointerMove={tilt} onPointerLeave={resetTilt}>
-            <article className="project-card">
-              <ProjectCover project={project} />
+            <article className="project-card" onClick={event => open(event, project)}>
+              <ProjectCover project={project} clock={clocks.current[project.id]} obscured={!!selected} />
               <div className="project-info">
                 <h3>
-                  <button aria-haspopup="dialog" onClick={event => setSelected({
-                    project, origin: event.currentTarget.closest('.tilt'),
-                  })}>
-                    {project.title} <Expand size={16} aria-hidden="true" />
+                  <button aria-haspopup="dialog" aria-label={project.title}>
+                    <ProjectTitle project={project} /> <Expand size={16} aria-hidden="true" />
                   </button>
                 </h3>
                 <p>{project.summary}</p>
+                <ProjectMeta project={project} />
                 {project.url && <a className="direct-link" href={project.url} target="_blank"
                   rel="noopener noreferrer" aria-label={'Visit ' + project.title}>
                   <ArrowUpRight size={20} />

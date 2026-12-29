@@ -12,11 +12,7 @@ createRoot(document.getElementById('root')!).render(
       <div className="wave crest" />
     </div>
     <DroneHero name={params.get('name') || 'Arnav Bhanage'}>
-      <p>
-        Computer Engineering student at TCET
-        <br />
-        AI intern at Reliance Jio
-      </p>
+      <p>Computer Engineering student at TCET</p>
     </DroneHero>
   </>,
 )

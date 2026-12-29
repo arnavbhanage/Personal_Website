@@ -1,60 +1,85 @@
-import { ScanSearch, LockKeyhole } from 'lucide-react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Pause, Play } from 'lucide-react'
 
-function Flowora() {
+const ConstructionScene = lazy(() => import('../construction/ConstructionScene'))
+
+let supported
+function supportsWebGL() {
+  if (supported === undefined) {
+    const context = document.createElement('canvas').getContext('webgl2')
+    supported = Boolean(context)
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+  return supported
+}
+
+class SceneBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() { this.props.fail() }
+  render() { return this.state.failed ? null : this.props.children }
+}
+
+function SiteView({ project, clock, obscured }) {
+  const ref = useRef(null)
+  const [visible, setVisible] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const fail = useCallback(() => setFailed(true), [])
+  const show = useCallback(() => setReady(true), [])
+
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    let inFrame = false
+    function sync() {
+      const canPlay = inFrame && !document.hidden && !media.matches
+      setVisible(canPlay)
+      if (canPlay && supportsWebGL()) setLoaded(true)
+      if (media.matches) {
+        setLoaded(false)
+        setReady(false)
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inFrame = entry.isIntersecting
+      sync()
+    })
+    observer.observe(ref.current)
+    document.addEventListener('visibilitychange', sync)
+    media.addEventListener('change', sync)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+      media.removeEventListener('change', sync)
+    }
+  }, [])
+
+  const live = loaded && !failed
   return (
-    <svg viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice" fill="none">
-      {Array.from({length: 52}, (_, i) => (
-        <path key={i} stroke="#b8fff9" strokeOpacity={.16 + i * .009} strokeWidth=".9"
-          d={`M-20 ${58 + i * 4} C110 ${-95 + i * 5}, 156 ${370 - i * 3}, 320 ${229 - i * 2.9} S516 ${10 + i * 6}, 635 ${116 - i * 3}`} />
-      ))}
-      <g transform="translate(197 140)" fill="white">
-        {Array.from({length: 9}, (_, i) => (
-          <path key={i} transform={`rotate(${40*i})`} d="M4 0 Q26 -20 30 0 Q18 -5 4 0" />
-        ))}
-      </g>
-      <text x="240" y="154" fill="white" fontSize="40" fontWeight="600" letterSpacing="-2">FLOWORA</text>
-    </svg>
+    <div className={'project-cover construction ' + project.id} ref={ref}>
+      <div className="worksite" aria-hidden="true">
+        {(!live || !ready) && <img src={project.poster} loading="lazy" alt="" />}
+        {live && <SceneBoundary fail={fail}>
+          <Suspense fallback={null}>
+            <ConstructionScene site={project.id} status={project.status} active={visible && !paused && !obscured}
+              clock={clock} ready={show} fail={fail} />
+          </Suspense>
+        </SceneBoundary>}
+      </div>
+      {live && ready && <button type="button" className="scene-toggle" onClick={() => setPaused(!paused)}
+        aria-label={(paused ? 'Play ' : 'Pause ') + project.title + ' animation'}>
+        {paused ? <Play size={14} /> : <Pause size={14} />}
+      </button>}
+    </div>
   )
 }
 
-const nodes = [[50,72],[168,106],[110,241],[228,202],[326,42],[474,58],[537,189],[415,227],[445,142],[201,22],[53,172],[366,249],[560,99],[280,256],[144,161]]
-function Network() {
-  return (
-    <>
-      <svg viewBox="0 0 600 280" fill="none" preserveAspectRatio="xMidYMid slice">
-        {nodes.map(([x,y], i) => (
-          <g key={i}>
-            {nodes.slice(i + 1).map(([a,b], j) => Math.hypot(a-x,b-y) < 147 &&
-              <line key={j} x1={x} y1={y} x2={a} y2={b} stroke="#a1d6ff55" />)}
-            <line x1={x} y1={y} x2="300" y2="140" stroke="#91caff35" />
-            <circle cx={x} cy={y} r="10" fill="#579fff33" />
-            <circle cx={x} cy={y} r="4" fill="#aad8ff" />
-          </g>
-        ))}
-        <path d="M300 140 L445 142 L474 58 L560 99" stroke="#ffc076" strokeWidth="2" strokeDasharray="4 4" />
-        <circle cx="445" cy="142" r="22" fill="#ff914326" stroke="#ffae64" />
-        <circle cx="445" cy="142" r="8" fill="#ffb45b" />
-      </svg>
-      <span className="scan"><ScanSearch size={42} /></span>
-    </>
-  )
-}
-
-const pqcTitle = 'POST-QUANTUM CRYPTOGRAPHY'
-
-export function ProjectCover({ project }) {
-  return (
-    <span className={'project-cover ' + project.id} aria-hidden="true">
-      {project.image ? <img src={project.image} alt="" /> : (
-        <>
-          {project.id === 'flowora' && <Flowora />}
-          {project.id === 'aml' && <Network />}
-          {project.id === 'pqc' && <>
-            <LockKeyhole size={32} />
-            <span className="encrypted" data-title={pqcTitle}>{pqcTitle}</span>
-          </>}
-        </>
-      )}
-    </span>
-  )
+export function ProjectCover(props) {
+  const { project } = props
+  if (!project.image) return <SiteView {...props} />
+  return <div className={'project-cover ' + project.id} aria-hidden="true">
+    <img src={project.image} alt="" />
+  </div>
 }
