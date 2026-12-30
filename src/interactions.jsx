@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Keyboard, X } from 'lucide-react'
 import { gsap, useGSAP, motionAllowed } from './gsap'
 
-export const version = '1.0.0'
-const sections = {
+export const version = '1.1.0'
+export const sections = {
   home: 'Home', about: 'About me', experience: 'Experience', research: 'Research',
   projects: 'Projects', learning: 'Learning', leadership: 'Leadership',
   skills: 'Skills & interests', beyond: 'Beyond engineering', contact: 'Contact',
@@ -17,7 +17,7 @@ export function useIcon(id, dark) {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="' +
       (dark ? '#242633' : '#dce6ff') + '"/><text x="16" y="23" text-anchor="middle" font-family="Arial" font-size="21" font-weight="bold" fill="' +
       (dark ? '#fff' : '#151631') + '">' + label + '</text><circle cx="26" cy="24" r="2" fill="#807aff"/></svg>'
-    icon.href = 'data:image/svg+xml,' + encodeURIComponent(svg)
+    icon.href = !id || id === 'home' ? '/icon.svg' : 'data:image/svg+xml,' + encodeURIComponent(svg)
     if (!icon.isConnected) document.head.append(icon)
   }, [id, dark])
 }
@@ -38,7 +38,7 @@ export function ReadingProgress() {
 export function useMagnets() {
   useEffect(() => {
     const media = matchMedia(motionAllowed + ' and (hover:hover) and (pointer:fine)')
-    const controls = document.querySelectorAll('.switch, .email-link, .document-link, .utility .pill, .keys')
+    const controls = document.querySelectorAll('.switch, .email-link, .document-link, .hero-actions a, .utility .pill, .keys')
     const abort = new AbortController()
     for (const control of controls) {
       const reset = () => control.style.removeProperty('translate')

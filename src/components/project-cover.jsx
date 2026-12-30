@@ -1,17 +1,8 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
+import { supportsWebGL } from '../webgl'
 
 const ConstructionScene = lazy(() => import('../construction/ConstructionScene'))
-
-let supported
-function supportsWebGL() {
-  if (supported === undefined) {
-    const context = document.createElement('canvas').getContext('webgl2')
-    supported = Boolean(context)
-    context?.getExtension('WEBGL_lose_context')?.loseContext()
-  }
-  return supported
-}
 
 class SceneBoundary extends Component {
   state = { failed: false }

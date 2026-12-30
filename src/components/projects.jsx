@@ -77,8 +77,8 @@ function tilt(event) {
   const rect = event.currentTarget.getBoundingClientRect()
   const x = (event.clientX - rect.left) / rect.width
   const y = (event.clientY - rect.top) / rect.height
-  card.style.transform = `rotateX(${(0.5-y)*13}deg) rotateY(${(x-.5)*15}deg) scale(1.018)`
-  card.style.setProperty('--shine', `radial-gradient(circle at ${100*x}% ${100*y}%, #ffffff30, transparent 58%)`)
+  card.style.transform = `rotateX(${(0.5-y)*6}deg) rotateY(${(x-.5)*7}deg) translateZ(7px)`
+  card.style.setProperty('--shine', `radial-gradient(circle at ${100*x}% ${100*y}%, #ffffff22, transparent 55%)`)
 }
 
 function ProjectTitle({ project, expanded }) {
@@ -191,6 +191,7 @@ export function Projects() {
         {projects.map(project => (
           <div key={project.id} className="tilt" onPointerMove={tilt} onPointerLeave={resetTilt}>
             <article className="project-card" onClick={event => open(event, project)}>
+              <span className="project-aura" aria-hidden="true"><i/></span>
               <ProjectCover project={project} clock={clocks.current[project.id]} obscured={!!selected} />
               <div className="project-info">
                 <h3>

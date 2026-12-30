@@ -1,55 +1,91 @@
-import { gsap, useGSAP, motionAllowed, decodeTitle } from './gsap'
+import { gsap, useGSAP, motionAllowed, decodeTitle, ScrollTrigger } from './gsap'
 
 function sectionSequences(root, compact) {
-  root.querySelectorAll('.drafts section').forEach(section => {
-    if (section.getBoundingClientRect().top < innerHeight * .8) return
-
-    // The outer tile enters with the section. Its child retains the CSS
-    // perspective tilt, so no two effects write the same transform.
-    const items = section.querySelectorAll(':scope > h3, :scope > p, :scope > [data-reveal], .tilt')
-    const timeline = gsap.timeline({
-      defaults: { ease: 'power2.out', clearProps: 'transform,opacity' },
-      scrollTrigger: { trigger: section, start: 'top 92%', once: true },
+  // Headings lead and rows follow when they actually enter the viewport.
+  // A long section can span several screens on a phone.
+  const threshold = innerHeight * 0.85
+  const reveal = (elements, offset = 18) => {
+    const below = [...elements].filter((el) => el.getBoundingClientRect().top >= threshold)
+    if (!below.length) return
+    gsap.set(below, { opacity: 0.16, y: compact ? offset * 0.55 : offset })
+    ScrollTrigger.batch(below, {
+      start: 'top 96%',
+      once: true,
+      interval: 0.055,
+      batchMax: 4,
+      onEnter: (batch) =>
+        gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: compact ? 0.42 : 0.62,
+          stagger: 0.058,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }),
     })
-    timeline.from(section.querySelector('h2'), {
-      y: compact ? 10 : 20, opacity: .12, duration: compact ? .35 : .54,
-    }).from(items, {
-      y: compact ? 8 : 16, opacity: .15, duration: compact ? .32 : .5,
-      stagger: compact ? .04 : .075,
-    }, .1)
-  })
+  }
+
+  reveal(root.querySelectorAll('.drafts section > h2'), 23)
+  reveal(root.querySelectorAll('.drafts section > [data-reveal], .tilt'))
+  const steps = root.querySelectorAll('.diagnostics li')
+  if (steps.length && steps[0].getBoundingClientRect().top > threshold) {
+    const flow = gsap.timeline({
+      scrollTrigger: { trigger: steps[0], start: 'top 88%', once: true },
+      defaults: { ease: 'power2.out' },
+    })
+    steps.forEach((step, i) => {
+      flow.from(step.querySelector('svg'), { opacity: 0, scale: 0.68, duration: 0.4 }, i * 0.25)
+      if (i < steps.length - 1)
+        flow.fromTo(step, { '--trace': 0 }, { '--trace': 1, duration: 0.38 }, i * 0.25 + 0.08)
+    })
+  }
+  const badges = root.querySelectorAll('.project-aura')
+  if (matchMedia('(hover:none)').matches) {
+    badges.forEach((badge) =>
+      ScrollTrigger.create({
+        trigger: badge,
+        start: 'top 78%',
+        once: true,
+        onEnter: () => badge.setAttribute('data-intro', ''),
+      }),
+    )
+  }
 
   const title = root.querySelector('.project-grid .encrypted')
-  if (!title) return
-  gsap.to(title, {
-    ...decodeTitle(title),
-    scrollTrigger: { trigger: title, start: 'top 98%', end: 'bottom top', toggleActions: 'restart complete restart complete' },
-  })
-  // ScrambleText writes the DOM directly. Restore the label even if the
-  // user enables reduced motion midway through a reveal.
-  return () => { title.textContent = title.dataset.title }
+  if (title)
+    gsap.to(title, {
+      ...decodeTitle(title),
+      scrollTrigger: {
+        trigger: title,
+        start: 'top 98%',
+        end: 'bottom top',
+        toggleActions: 'restart complete restart complete',
+      },
+    })
+  return () => {
+    if (title) title.textContent = title.dataset.title
+    badges.forEach((badge) => badge.removeAttribute('data-intro'))
+  }
 }
 
 export function usePageMotion(root) {
-  useGSAP(() => {
-    const media = gsap.matchMedia()
-    media.add(motionAllowed, context => {
-      // Changing motion preferences can also trigger a font reload. Wait
-      // inside this media context so late work cannot revive an old scene.
-      let disposed = false
-      const frame = requestAnimationFrame(async () => {
-        await document.fonts.ready
-        if (disposed) return
-        context.add(() => {
-          const compact = matchMedia('(max-width: 720px)').matches
-          return sectionSequences(root.current, compact)
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia()
+      media.add(motionAllowed, (context) => {
+        let disposed = false
+        const frame = requestAnimationFrame(async () => {
+          await document.fonts.ready
+          if (disposed) return
+          context.add(() => sectionSequences(root.current, matchMedia('(max-width:720px)').matches))
         })
+        return () => {
+          disposed = true
+          cancelAnimationFrame(frame)
+        }
       })
-      return () => {
-        disposed = true
-        cancelAnimationFrame(frame)
-      }
-    })
-    return () => media.revert()
-  }, { scope: root })
+      return () => media.revert()
+    },
+    { scope: root },
+  )
 }

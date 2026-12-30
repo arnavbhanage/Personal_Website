@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react'
 import { Shortcuts, version } from '../interactions'
 import {
   ArrowDownRight,
   ArrowUp,
   ArrowUpRight,
+  Check,
+  Copy,
   FileText,
   Logs,
   Mail,
@@ -198,15 +201,42 @@ function Skills() {
   )
 }
 
+function Email() {
+  const [message, setMessage] = useState('')
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(''), 2400)
+    return () => clearTimeout(timer)
+  }, [message])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(contact.email)
+      setMessage('Email copied')
+    } catch {
+      const text = document.getElementById('email-address')
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+      setMessage('Email selected. Use Copy.')
+    }
+  }
+  return <div className="email-link">
+    <a href={'mailto:' + contact.email}><Mail /><span id="email-address">{contact.email}</span></a>
+    <button aria-label="Copy email address" title="Copy email address" onClick={copy}>
+      {message === 'Email copied' ? <Check/> : <Copy/>}
+    </button>
+    <output>{message}</output>
+  </div>
+}
+
 function Contact() {
   return (
     <section id="contact" className="profile-section">
       <h2>Get in Touch</h2>
       <div className="contact-links" data-reveal>
-        <a className="email-link" href={'mailto:' + contact.email}>
-          <Mail />
-          {contact.email}
-        </a>
+        <Email/>
         <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">
           LinkedIn <ArrowUpRight />
         </a>

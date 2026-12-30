@@ -61,7 +61,13 @@ function Missing() {
 function Changelog() {
   return <>
     <h1>Changelog</h1>
-    <p>v{version} · Portfolio</p>
+    <p>v{version} · Flight and navigation</p>
+    <ul>
+      <li>Rebuilt the drone assembly with new lettering and an aircraft you can rotate.</li>
+      <li>Added quick links under my name, a mobile section menu and animated project borders.</li>
+      <li>Added one-click email copying and direct access to my projects and resume.</li>
+    </ul>
+    <p>v1.0.0 · Portfolio</p>
     <ul>
       <li>Added keyboard navigation and a reading progress indicator.</li>
       <li>Added a shareable contact card with a QR code and contact download.</li>

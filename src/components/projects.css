@@ -3,7 +3,7 @@
   grid-template-columns: repeat(2, minmax(0,1fr));
   gap: clamp(18px, 2.5svh, 28px);
 }
-.tilt { perspective: 1000px }
+.tilt { perspective: 1300px }
 .tilt:hover { z-index: 1 }
 .project-card, .project-dialog {
   border: 1px solid var(--edge);
@@ -19,9 +19,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: color-mix(in srgb,var(--surface) 70%, transparent);
+  background: color-mix(in srgb,var(--surface) 77%, transparent);
   backdrop-filter: blur(18px);
-  padding: 9px;
+  padding: 11px;
   transition: transform .42s cubic-bezier(.18,.8,.24,1);
 }
 .project-card::after {
@@ -31,7 +31,61 @@
   background: var(--shine);
   pointer-events: none;
 }
-.tilt:hover .project-card { transition-duration: .14s }
+.tilt:hover .project-card { transition-duration: .22s }
+/* A narrow highlight and its reflection share the same rotating light. */
+@property --azimuth {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 15deg;
+}
+.project-aura {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.project-aura::before, .project-aura i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--azimuth), #739bff, #9ee6ff 12%, #8078ff 23%,
+    #cb88ff 32%, #ff929a 42%, #ffd3a9 50%, #ff8cbb 62%, #926dff 73%, #556aff 89%, #739bff);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.project-aura i {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  filter: blur(5px);
+  opacity: .68;
+}
+.project-aura i::before { padding: 8px }
+.project-card:has(:focus-visible) .project-aura { opacity: 1 }
+@media (hover:hover) {
+  .tilt:hover .project-aura { opacity: 1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .project-aura { transition: opacity .36s }
+  .tilt:is(:hover,:has(:focus-visible)) .project-aura { animation: prism-light 4.6s linear infinite }
+  .project-card:has(.scene-toggle) .scene-toggle { cursor: pointer }
+  body:has(.project-dialog[open]) .project-aura { animation-play-state: paused; opacity:0 }
+  @keyframes prism-light { to { --azimuth: 375deg } }
+  .project-card h3 button svg { transition: transform .36s cubic-bezier(.2,.85,.25,1) }
+  .tilt:is(:hover,:focus-within) h3 button svg { transform: scale(1.16); opacity: 1 }
+}
+@media (prefers-reduced-motion:no-preference) and (hover:none) {
+  .project-aura[data-intro] { animation: prism-touch 1.55s ease-out both }
+  @keyframes prism-touch {
+    0% { opacity:0; --azimuth: 15deg }
+    30% { opacity:.9 }
+    100% { opacity:0; --azimuth: 250deg }
+  }
+}
 .project-cover {
   flex-shrink: 0;
   position: relative;
@@ -115,10 +169,10 @@
 .project-cover.picky img { object-fit: contain }
 .project-card .project-info { display: flex; flex-direction: column; flex: 1 }
 .project-card .project-meta { margin-top: auto; padding-top: 14px }
-.project-info { padding: 14px 13px 10px }
+.project-info { padding: 18px 13px 13px }
 .project-info h3 {
   font-size: clamp(18px,1.6vw,24px);
-  font-weight: 600;
+  font-weight: 565;
   letter-spacing: -.04em;
   margin: 0;
 }

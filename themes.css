@@ -36,7 +36,9 @@
 * { box-sizing: border-box }
 body {
   margin: 0;
-  font-family: "Helvetica Neue", Inter, Helvetica, sans-serif;
+  font-family: Inter, "Helvetica Neue", Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   background: var(--surface);
   color: var(--ink);
 }
@@ -51,8 +53,8 @@ main { isolation: isolate; position: relative }
   pointer-events: none;
   z-index: -1;
   color: var(--accent);
-  stroke-width: clamp(6px, 1.15vw, 22px);
-  opacity: .26;
+  stroke-width: 1.25px;
+  opacity: .31;
 }
 [data-theme=dark] .scroll-stroke { opacity: .22 }
 a, button { color: inherit; text-decoration: none }
@@ -70,9 +72,10 @@ h1 { margin: 0 0 0 -.05em; font-size: min(13vw,18vh); font-weight: 500; line-hei
 p { font-size: clamp(17px,1.6vw,23px); line-height: 1.5; letter-spacing: -.025em; max-width: 60ch; margin: .6em 0 0 }
 #home p { margin-top: 1.6em }
 [data-theme=dark] main { text-shadow: 0 1px 5px #030304b3, 0 0 16px #03030488 }
-.drafts { padding: 0 7vw }
+.drafts { padding: 0 7vw; overflow:clip }
 .drafts section {
-  max-width: 1120px;
+  max-width: 1260px;
+  margin-inline: auto;
   padding: clamp(38px, 4.5vw, 62px) 0 clamp(50px, 5.5vw, 76px);
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
 }
