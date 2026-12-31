@@ -81,7 +81,7 @@ function useActiveSection() {
 
     let timer
     function settle() {
-      if (aligning) return
+      if (aligning || document.querySelector('.project-dialog[open]')) return
       const id = currentId()
       setActive(id)
       const hash = id && id !== 'home' ? '#' + id : ''

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Box, Expand, PanelsTopLeft, Workflow, X } from 'lucide-react'
 import { gsap, useGSAP, Flip, motionAllowed, decodeTitle } from '../gsap'
 import { ProjectCover } from './project-cover'
@@ -138,12 +138,29 @@ function ProjectDialog({ project, origin, clock, onDismiss }) {
     })
   })
 
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    function navigate(event) {
+      if (event.state?.portfolioProject !== project.id) close()
+    }
+    window.addEventListener('popstate', navigate)
+    return () => {
+      window.removeEventListener('popstate', navigate)
+      if (dialog.open) dialog.close()
+    }
+  }, [project.id])
+
+  function requestClose() {
+    if (history.state?.portfolioProject === project.id) history.back()
+    else close()
+  }
+
   return (
     <dialog className="project-dialog" ref={ref} aria-labelledby="project-title"
       onClose={onDismiss}
-      onCancel={event => { event.preventDefault(); close() }}
-      onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <button className="close-project" onClick={close} aria-label="Close project"><X size={19} /></button>
+      onCancel={event => { event.preventDefault(); requestClose() }}
+      onClick={event => { if (event.target === event.currentTarget) requestClose() }}>
+      <button className="close-project" onClick={requestClose} aria-label="Close project"><X size={19} /></button>
       <article className="project-info">
         <div className="project-heading">
           <h3 id="project-title" aria-label={project.title}><ProjectTitle project={project} expanded /></h3>
@@ -176,18 +193,47 @@ function ProjectDialog({ project, origin, clock, onDismiss }) {
 
 export function Projects() {
   const [selected, setSelected] = useState(null)
+  const grid = useRef(null)
   // Each card and its expanded view share a playhead. Start mid-task so
   // adjacent crews have distinct accident beats even on a large screen.
   const clocks = useRef({ flowora: { current: 0 }, aml: { current: 1.84 }, pqc: { current: .51 } })
+  useLayoutEffect(() => {
+    function restore() {
+      const id = history.state?.portfolioProject
+      const index = projects.findIndex(item => item.id === id)
+      if (index < 0 || location.hash !== '#projects') return
+      const origin = grid.current.children[index]
+      setSelected({ project: projects[index], origin, clock: clocks.current[id], scroll: history.state.gridY })
+    }
+    restore()
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+
   function open(event, project) {
     if (event.target.closest('a, .scene-toggle')) return
     event.currentTarget.querySelector('h3 button').focus({ preventScroll: true })
-    setSelected({ project, origin: event.currentTarget.closest('.tilt'), clock: clocks.current[project.id] })
+    // Push during the actual tap so Safari includes the dialog in swipe-back history.
+    const scroll = window.scrollY
+    history.pushState({ portfolioProject: project.id, gridY: scroll }, '', '#projects')
+    setSelected({ project, origin: event.currentTarget.closest('.tilt'), clock: clocks.current[project.id], scroll })
+  }
+  function dismiss() {
+    // A quick Forward can arrive while the exit animation is still running.
+    if (history.state?.portfolioProject === selected.project.id) {
+      setSelected({ ...selected, replay: !selected.replay })
+      return
+    }
+    setSelected(null)
+    // WebKit can restore the section anchor instead of the tapped grid row.
+    if (location.hash === '#projects' && Number.isFinite(selected.scroll)) {
+      window.scrollTo({ top: selected.scroll, behavior: 'instant' })
+    }
   }
   return (
     <section id="projects">
       <h2>Projects</h2>
-      <div className="project-grid">
+      <div className="project-grid" ref={grid}>
         {projects.map(project => (
           <div key={project.id} className="tilt" onPointerMove={tilt} onPointerLeave={resetTilt}>
             <article className="project-card" onClick={event => open(event, project)}>
@@ -210,7 +256,7 @@ export function Projects() {
           </div>
         ))}
       </div>
-      {selected && <ProjectDialog {...selected} onDismiss={() => setSelected(null)} />}
+      {selected && <ProjectDialog key={selected.project.id + !!selected.replay} {...selected} onDismiss={dismiss} />}
     </section>
   )
 }
